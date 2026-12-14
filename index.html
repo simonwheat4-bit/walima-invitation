@@ -61,6 +61,18 @@
   </script>
 
   <style>
+    html, body {
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
+    body.folio-locked {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: none;
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
@@ -99,6 +111,19 @@
     }
 
     /* 3D Interactive Folio Card Presentation */
+    .folio-cover-screen {
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .folio-card-frame {
+      width: min(92vw, calc(89vh * 627 / 994), 430px);
+      width: min(92vw, calc(89dvh * 627 / 994), 430px);
+      aspect-ratio: 627 / 994;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     .folio-3d-wrapper {
       transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
       transform-style: preserve-3d;
@@ -110,7 +135,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      border-radius: 2.2rem;
+      border-radius: 1.75rem;
       opacity: 0;
       transition: opacity 0.3s ease;
       mix-blend-mode: overlay;
@@ -120,53 +145,57 @@
     /* Continuous Button Pulsing Aura on Card */
     @keyframes buttonAuraPulse {
       0%, 100% {
-        box-shadow: 0 0 14px rgba(212, 175, 55, 0.65), 0 0 28px rgba(212, 175, 55, 0.3);
+        box-shadow: 0 0 12px rgba(212, 175, 55, 0.55), 0 0 24px rgba(212, 175, 55, 0.25);
       }
       50% {
-        box-shadow: 0 0 24px rgba(212, 175, 55, 0.9), 0 0 40px rgba(212, 175, 55, 0.45);
+        box-shadow: 0 0 22px rgba(212, 175, 55, 0.85), 0 0 36px rgba(212, 175, 55, 0.42);
       }
     }
     .btn-aura-pulse {
       animation: buttonAuraPulse 2.4s infinite;
     }
 
-    /* Floating Petals & Gold Dust */
+    /* Floating Petals & Gold Dust (hidden at top: -40px until animation runs) */
     .floating-petal {
       position: absolute;
-      background: radial-gradient(circle, rgba(225, 175, 165, 0.85) 0%, rgba(215, 140, 130, 0.25) 70%, transparent 100%);
+      top: 0;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(225, 175, 165, 0.75) 0%, rgba(215, 140, 130, 0.2) 70%, transparent 100%);
       border-radius: 50% 0 50% 50%;
       pointer-events: none;
-      animation: floatPetalAnim linear infinite;
+      animation: floatPetalAnim linear both;
     }
     .floating-gold-dust {
       position: absolute;
+      top: 0;
+      opacity: 0;
       background: radial-gradient(circle, #ffe285 0%, #d4af37 60%, transparent 100%);
       border-radius: 50%;
       pointer-events: none;
       filter: drop-shadow(0 0 5px #eab308);
-      animation: floatDustAnim linear infinite;
+      animation: floatDustAnim linear both;
     }
     @keyframes floatPetalAnim {
       0% {
         transform: translateY(-40px) rotate(0deg) scale(0.7);
         opacity: 0;
       }
-      10% { opacity: 0.85; }
-      90% { opacity: 0.85; }
+      12% { opacity: 0.75; }
+      88% { opacity: 0.75; }
       100% {
-        transform: translateY(105vh) rotate(360deg) scale(1.15);
+        transform: translateY(105vh) rotate(360deg) scale(1.1);
         opacity: 0;
       }
     }
     @keyframes floatDustAnim {
       0% {
-        transform: translateY(100vh) scale(0.5);
+        transform: translateY(105vh) scale(0.5);
         opacity: 0;
       }
-      20% { opacity: 0.9; }
-      80% { opacity: 0.9; }
+      18% { opacity: 0.85; }
+      82% { opacity: 0.85; }
       100% {
-        transform: translateY(-20px) scale(1.2);
+        transform: translateY(-30px) scale(1.15);
         opacity: 0;
       }
     }
@@ -196,11 +225,11 @@
 
     /* Envelope Folio 3D Upward Transition */
     .folio-cover {
-      transition: transform 1.25s cubic-bezier(0.75, 0, 0.15, 1), opacity 0.95s ease;
+      transition: transform 1.1s cubic-bezier(0.75, 0, 0.15, 1), opacity 0.85s ease;
       will-change: transform, opacity;
     }
     .folio-cover.folio-open {
-      transform: translateY(-102%) scale(0.97);
+      transform: translateY(-104%);
       opacity: 0;
       pointer-events: none;
     }
@@ -326,25 +355,25 @@
     }
   </style>
 </head>
-<body class="bg-[#15120f] text-regal-rosewood antialiased selection:bg-ivory-warm selection:text-gold-dark overflow-x-hidden font-serif">
+<body class="folio-locked bg-[#15120f] text-regal-rosewood antialiased selection:bg-ivory-warm selection:text-gold-dark overflow-x-hidden font-serif">
 
   <!-- Background Music Audio Element -->
-  <audio id="bgMusic" loop preload="auto">
+  <audio id="bgMusic" loop preload="auto" playsinline>
     <source src="music/Enchanted-Orchestral.mp3" type="audio/mp3">
   </audio>
 
   <!-- ========================================================================= -->
   <!-- 2. FLOATING NAVIGATION BAR (ALWAYS ACCESSIBLE) -->
   <!-- ========================================================================= -->
-  <header aria-label="Controls" class="fixed top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-40 flex items-center justify-between pointer-events-none max-w-xl mx-auto">
+  <header aria-label="Controls" class="fixed left-3 right-3 sm:left-4 sm:right-4 z-40 flex items-center justify-between pointer-events-none max-w-xl mx-auto" style="top: max(0.75rem, env(safe-area-inset-top));">
     <!-- Back to Cover Button with Hover Lift -->
-    <button id="backToCoverBtn" onclick="closeInvitation()" class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-4 py-2 rounded-full bg-ivory-cream/95 backdrop-blur-md border border-gold/70 shadow-lg text-xs font-cinzel font-bold text-regal-emerald hover:border-gold-metallic hover:bg-ivory-warm/40 hover:scale-105 active:scale-95 transition-all cursor-pointer">
+    <button id="backToCoverBtn" onclick="closeInvitation()" class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-ivory-cream/95 backdrop-blur-md border border-gold/70 shadow-lg text-xs font-cinzel font-bold text-regal-emerald hover:border-gold-metallic hover:bg-ivory-warm/40 hover:scale-105 active:scale-95 transition-all cursor-pointer">
       <i data-lucide="chevron-left" class="w-4 h-4 text-gold-dark"></i>
-      <span class="tracking-widest uppercase text-[10px] sm:text-[11px]">Back to Cover</span>
+      <span class="tracking-wider sm:tracking-widest uppercase text-[10px] sm:text-[11px]">Back to Cover</span>
     </button>
 
     <!-- Music Controller with Sound Bars -->
-    <button id="musicToggle" class="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-full bg-ivory-cream/95 backdrop-blur-md border border-gold/70 shadow-lg text-xs font-sans font-semibold text-regal-rosewood hover:border-gold-metallic hover:scale-105 hover:shadow-xl transition-all cursor-pointer">
+    <button id="musicToggle" class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-ivory-cream/95 backdrop-blur-md border border-gold/70 shadow-lg text-xs font-sans font-semibold text-regal-rosewood hover:border-gold-metallic hover:scale-105 hover:shadow-xl transition-all cursor-pointer">
       <div id="soundBars" class="flex items-end h-4 paused">
         <span class="sound-bar"></span>
         <span class="sound-bar"></span>
@@ -360,7 +389,7 @@
   <!-- ========================================================================= -->
   <!-- 1. THE OPENING ROYAL FOLIO (COVER SCREEN) - PERFECTLY RESPONSIVE & ZERO CLUTTER -->
   <!-- ========================================================================= -->
-  <section id="openingFolio" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 emerald-palace-bg text-regal-rosewood folio-cover select-none overflow-hidden">
+  <section id="openingFolio" class="fixed inset-0 z-50 folio-cover-screen flex items-center justify-center p-3 sm:p-5 emerald-palace-bg text-regal-rosewood folio-cover select-none overflow-hidden">
     
     <!-- Ambient Rose Petals & Gold Dust Particles -->
     <div id="introParticles" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
@@ -386,17 +415,17 @@
       </svg>
     </div>
 
-    <!-- The 3D Interactive Royal Folio Card Container (Always 100% in viewport without scroll) -->
-    <div id="folioCardWrapper" class="folio-3d-wrapper relative z-10 max-h-[92vh] max-w-[min(94vw,430px)] aspect-[765/1024] rounded-[2rem] sm:rounded-[2.4rem] overflow-hidden my-auto shadow-[0_25px_60px_-10px_rgba(0,0,0,0.4)] group cursor-pointer flex items-center justify-center" onclick="openFolio()">
+    <!-- The 3D Interactive Royal Folio Card Container (Edge-to-edge crisp fit on mobile & desktop) -->
+    <div id="folioCardWrapper" class="folio-3d-wrapper folio-card-frame relative z-10 rounded-[1.55rem] sm:rounded-[2rem] overflow-hidden my-auto border border-gold/45 shadow-[0_20px_55px_rgba(0,0,0,0.75),0_0_35px_rgba(212,175,55,0.22)] group cursor-pointer flex items-center justify-center active:scale-[0.985]" onclick="openFolio()" role="button" tabindex="0" aria-label="Tap to Open Folio">
       
       <!-- Specular Dynamic Glare Layer that follows mouse -->
       <div id="folioCardGleam" class="specular-glare"></div>
 
-      <!-- The High-Resolution Royal Embossed Card Artwork (Full and Crisp) -->
-      <img src="images/royal_cover_folio.jpg" alt="Royal Valima Invitation Card" class="w-full h-full object-cover rounded-[2rem] sm:rounded-[2.4rem] select-none pointer-events-none transition-transform duration-500 group-hover:scale-[1.015]">
+      <!-- The High-Resolution Royal Embossed Card Artwork (Cleanly cropped, zero black padding) -->
+      <img src="images/royal_cover_folio.jpg" alt="Royal Valima Invitation Card" class="w-full h-full object-cover rounded-[1.55rem] sm:rounded-[2rem] select-none pointer-events-none transition-transform duration-500 sm:group-hover:scale-[1.01]">
 
-      <!-- Interactive Clickable Hotspot directly over the embossed button with Pulsing Gold Aura -->
-      <div class="absolute rounded-full cursor-pointer z-20 btn-aura-pulse flex items-center justify-center hover:scale-[1.02] active:scale-[0.98] transition-transform" style="top: 77.9%; left: 17.4%; width: 65.2%; height: 6.0%;" title="Tap to Open Folio">
+      <!-- Interactive Clickable Hotspot aligned flush over the embossed pill button -->
+      <div class="absolute rounded-full cursor-pointer z-20 btn-aura-pulse flex items-center justify-center transition-transform" style="top: 81.9%; left: 8.0%; width: 84.0%; height: 6.6%;" title="Tap to Open Folio">
         <!-- Subtle golden light sheen overlay on hover -->
         <div class="w-full h-full rounded-full bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
       </div>
@@ -408,7 +437,7 @@
   <!-- ========================================================================= -->
   <!-- 3. MAIN INVITATION CARD (INSIDE CONTENT WITH SCROLL-REVEAL ANIMATIONS) -->
   <!-- ========================================================================= -->
-  <main class="min-h-screen bg-[#161311] py-8 sm:py-14 px-3 sm:px-6 flex flex-col items-center justify-center relative">
+  <main class="min-h-screen bg-[#161311] pt-16 pb-10 sm:py-16 px-2.5 sm:px-6 flex flex-col items-center justify-center relative overflow-x-hidden">
     
     <!-- Floating Petals Container for Inside View -->
     <div id="mainPetals" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
@@ -447,7 +476,7 @@
       <div class="absolute inset-2 sm:inset-3 border border-gold/30 rounded-[1.4rem] pointer-events-none"></div>
 
       <!-- Top Royal Header Section -->
-      <div class="pt-8 sm:pt-10 px-6 sm:px-12 pb-4 relative scroll-reveal">
+      <div class="pt-8 sm:pt-10 px-4 sm:px-12 pb-4 relative scroll-reveal">
 
         <!-- Royal Monogram Crest (U & J • 2027) with White Jasmine & Gold Laurel Accents (Matching Outer Folio) -->
         <div class="flex items-center justify-center gap-2 sm:gap-4 mb-2 hover:scale-105 transition-transform duration-300">
@@ -457,7 +486,7 @@
             <circle cx="65" cy="7" r="2.5" fill="#ffffff" stroke="currentColor" stroke-width="1"/>
           </svg>
 
-          <div class="relative w-13 h-13 sm:w-15 sm:h-15 p-2 flex flex-col items-center justify-center rounded-full border-2 border-gold/80 bg-gradient-to-b from-[#fdfbf7] via-[#f7ede0] to-[#f4e2be] shadow-[0_4px_14px_rgba(197,160,89,0.3)]">
+          <div class="relative w-14 h-14 sm:w-16 sm:h-16 p-2 flex flex-col items-center justify-center rounded-full border-2 border-gold/80 bg-gradient-to-b from-[#fdfbf7] via-[#f7ede0] to-[#f4e2be] shadow-[0_4px_14px_rgba(197,160,89,0.3)] shrink-0">
             <svg class="absolute inset-0 w-full h-full text-gold p-0.5 pointer-events-none" viewBox="0 0 100 100" fill="none">
               <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
               <path d="M25 60 C22 45 28 30 40 22" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
@@ -476,10 +505,10 @@
         
         <!-- Bismillah In Authentic Arabic with Perfect Line Height & Spacing -->
         <div class="my-4 pt-1 pb-1">
-          <div class="font-arabic text-3xl sm:text-4xl text-regal-emerald font-bold leading-[2.6] drop-shadow-xs block hover:scale-105 transition-transform duration-300">
+          <div class="font-arabic text-2xl sm:text-4xl text-regal-emerald font-bold leading-[2.4] sm:leading-[2.6] drop-shadow-sm block hover:scale-105 transition-transform duration-300">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </div>
-          <p class="font-cinzel text-[10px] sm:text-xs tracking-[0.28em] uppercase text-gold-dark font-bold pt-2.5 block">
+          <p class="font-cinzel text-[9.5px] sm:text-xs tracking-[0.2em] sm:tracking-[0.28em] uppercase text-gold-dark font-bold pt-2 block">
             In The Name Of Allah, The Most Beneficent, The Most Merciful
           </p>
         </div>
@@ -487,17 +516,17 @@
         <!-- Host Honorific Announcement Exactly Matching Wedding Card -->
         <div class="relative py-2 max-w-md mx-auto">
           <div class="inline-block relative">
-            <h2 class="font-cinzel text-lg sm:text-xl font-black tracking-[0.22em] uppercase text-regal-rosewood hover:scale-105 transition-transform duration-300">
+            <h2 class="font-cinzel text-base sm:text-xl font-black tracking-[0.14em] sm:tracking-[0.22em] uppercase text-regal-rosewood hover:scale-105 transition-transform duration-300">
               Mrs. Aqeel Ahmed Farooqui
             </h2>
             <div class="h-0.5 w-20 bg-gold mx-auto mt-2"></div>
           </div>
           
-          <p class="font-serif italic text-base sm:text-lg text-regal-rosewood/90 mt-3 leading-snug">
+          <p class="font-serif italic text-sm sm:text-lg text-regal-rosewood/90 mt-3 leading-snug">
             Requests the pleasure of your presence &amp; blessings at the
           </p>
           <div class="my-2">
-            <span class="inline-block font-cinzel text-sm sm:text-base tracking-[0.28em] uppercase font-bold text-gold-dark px-4 py-1 rounded-full border border-gold/40 bg-ivory-sand/50 shadow-xs hover:bg-gold-light/40 transition-colors">
+            <span class="inline-block font-cinzel text-xs sm:text-base tracking-[0.22em] sm:tracking-[0.28em] uppercase font-bold text-gold-dark px-4 py-1 rounded-full border border-gold/40 bg-ivory-sand/50 shadow-sm hover:bg-gold-light/40 transition-colors">
               Valima Reception
             </span>
           </div>
@@ -508,14 +537,14 @@
       </div>
 
       <!-- Couple Focus Block: Valima Order (Groom First, With Bride) -->
-      <div class="py-3 px-6 sm:px-12 relative scroll-reveal-scale delay-1">
+      <div class="py-3 px-4 sm:px-12 relative scroll-reveal-scale delay-1">
         
         <!-- Groom's Name in Script with Shimmer -->
         <div class="mt-1 mb-2">
-          <h1 class="font-serif italic text-4xl sm:text-5xl text-regal-emerald font-bold tracking-normal leading-tight text-gold-shimmer hover:scale-[1.02] transition-transform duration-300">
+          <h1 class="font-serif italic text-3xl sm:text-5xl text-regal-emerald font-bold tracking-normal leading-tight text-gold-shimmer hover:scale-[1.02] transition-transform duration-300">
             Ubaid-ur-Rehman
           </h1>
-          <p class="font-cinzel text-xs sm:text-sm tracking-[0.18em] uppercase font-bold text-gold-dark mt-1">
+          <p class="font-cinzel text-[11px] sm:text-sm tracking-[0.14em] sm:tracking-[0.18em] uppercase font-bold text-gold-dark mt-1">
             S/O. Aqeel Ahmed Farooqui (Late)
           </p>
         </div>
@@ -529,16 +558,16 @@
 
         <!-- Bride's Line Matching Physical Card -->
         <div class="mb-4">
-          <span class="font-serif italic text-3xl sm:text-4xl text-regal-emerald font-bold block mb-0.5 hover:scale-[1.02] transition-transform duration-300">
+          <span class="font-serif italic text-2xl sm:text-4xl text-regal-emerald font-bold block mb-0.5 hover:scale-[1.02] transition-transform duration-300">
             Daughter of
           </span>
-          <span class="font-cinzel text-base sm:text-lg font-extrabold tracking-[0.22em] uppercase text-regal-rosewood">
+          <span class="font-cinzel text-sm sm:text-lg font-extrabold tracking-[0.18em] sm:tracking-[0.22em] uppercase text-regal-rosewood">
             Nawaz Qureshi
           </span>
         </div>
 
         <!-- Quranic Blessing Card (Surah Ar-Rum 30:21) -->
-        <div class="my-6 p-4 sm:p-5 rounded-2xl bg-ivory-warm/30 border border-gold/40 text-regal-rosewood/90 text-xs sm:text-sm italic leading-relaxed shadow-xs max-w-lg mx-auto hover-lift scroll-reveal delay-2">
+        <div class="my-5 sm:my-6 p-4 sm:p-5 rounded-2xl bg-ivory-warm/30 border border-gold/40 text-regal-rosewood/90 text-xs sm:text-sm italic leading-relaxed shadow-sm max-w-lg mx-auto hover-lift scroll-reveal delay-2">
           <div class="font-arabic text-base sm:text-lg text-regal-emerald not-italic mb-3 font-bold leading-[2.2]">
             وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً
           </div>
@@ -550,9 +579,9 @@
       </div>
 
       <!-- Couple Portrait: Pakistani Muslim Wedding Artwork (Hover Zoom & Expand) -->
-      <div class="px-6 sm:px-12 my-2 scroll-reveal-scale delay-1">
+      <div class="px-4 sm:px-12 my-2 scroll-reveal-scale delay-1">
         <div class="rounded-2xl overflow-hidden relative group cursor-pointer shadow-xl border-2 border-gold/50 outline outline-4 outline-ivory-warm/40 hover:outline-gold/60 transition-all duration-500" onclick="openPhotoModal()">
-          <img src="images/pakistani_couple.jpg" alt="Pakistani Bride and Groom - Royal Valima Reception" class="w-full h-80 sm:h-96 object-cover object-top transition-transform duration-700 group-hover:scale-105">
+          <img src="images/pakistani_couple.jpg" alt="Pakistani Bride and Groom - Royal Valima Reception" class="w-full h-72 sm:h-96 object-cover object-top transition-transform duration-700 group-hover:scale-105">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-center p-3 opacity-90 group-hover:opacity-100 transition-opacity">
             <span class="text-white text-xs font-cinzel font-semibold tracking-widest uppercase flex items-center gap-1.5 group-hover:text-gold-light transition-colors">
               <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-gold-light group-hover:scale-125 transition-transform"></i>
@@ -563,8 +592,8 @@
       </div>
 
       <!-- Mark The Date & Live Countdown Timer -->
-      <div class="py-7 px-6 sm:px-12 bg-gradient-to-b from-transparent via-ivory-sand/60 to-transparent my-4 scroll-reveal">
-        <div class="font-cinzel text-xs tracking-[0.32em] uppercase text-gold-dark font-black mb-3 flex items-center justify-center gap-2">
+      <div class="py-7 px-4 sm:px-12 bg-gradient-to-b from-transparent via-ivory-sand/60 to-transparent my-4 scroll-reveal">
+        <div class="font-cinzel text-xs tracking-[0.26em] sm:tracking-[0.32em] uppercase text-gold-dark font-black mb-3 flex items-center justify-center gap-2">
           <i data-lucide="calendar-heart" class="w-4 h-4 text-gold animate-bounce"></i>
           <span>Save The Auspicious Date</span>
         </div>
@@ -574,20 +603,20 @@
           Insha Allah
         </p>
 
-        <div class="flex items-center justify-center gap-3 sm:gap-6 my-2">
+        <div class="flex items-center justify-center gap-2.5 sm:gap-6 my-2">
           <div class="text-right">
-            <span class="block font-cinzel text-xs sm:text-sm tracking-wider uppercase font-black text-regal-rosewood">ON</span>
-            <span class="block font-cinzel text-xs sm:text-sm tracking-widest uppercase font-bold text-warmgray">THURSDAY</span>
+            <span class="block font-cinzel text-[11px] sm:text-sm tracking-wider uppercase font-black text-regal-rosewood">ON</span>
+            <span class="block font-cinzel text-[11px] sm:text-sm tracking-widest uppercase font-bold text-warmgray">THURSDAY</span>
           </div>
 
           <!-- Day 14 with Ornate Gold Dividers & Hover Lift -->
-          <div class="px-5 sm:px-7 py-1 border-x-2 border-gold flex items-center justify-center bg-white/70 rounded-lg shadow-xs hover-lift cursor-default">
-            <span class="font-cinzel text-4xl sm:text-5xl font-black text-regal-emerald tracking-tighter">14</span>
+          <div class="px-4 sm:px-7 py-1 border-x-2 border-gold flex items-center justify-center bg-white/70 rounded-lg shadow-sm hover-lift cursor-default">
+            <span class="font-cinzel text-3xl sm:text-5xl font-black text-regal-emerald tracking-tighter">14</span>
           </div>
 
           <div class="text-left">
-            <span class="block font-cinzel text-xs sm:text-sm tracking-wider uppercase font-black text-regal-rosewood">JANUARY</span>
-            <span class="block font-cinzel text-xs sm:text-sm tracking-widest uppercase font-bold text-warmgray">2027</span>
+            <span class="block font-cinzel text-[11px] sm:text-sm tracking-wider uppercase font-black text-regal-rosewood">JANUARY</span>
+            <span class="block font-cinzel text-[11px] sm:text-sm tracking-widest uppercase font-bold text-warmgray">2027</span>
           </div>
         </div>
 
@@ -617,11 +646,11 @@
 
           <!-- Add to Calendar Buttons with Hover Effects -->
           <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5 scroll-reveal delay-2">
-            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Valima+Reception:+Ubaid-ur-Rehman+%26+Daughter+of+Nawaz+Qureshi&dates=20270114T150000Z/20270114T180000Z&details=Valima+Reception+of+Ubaid-ur-Rehman+at+Grand+Sapphire+Banquet,+Karachi.+Gathering:+08:00+PM,+Dinner:+09:00+PM.&location=Grand+Sapphire+Banquet,+Coast+Guard+Chowrangi,+Near+Byco+Petrol+Pump,+Korangi+2.5,+Karachi" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-gold/60 text-regal-rosewood hover:border-gold hover:bg-ivory-warm/40 hover:scale-105 active:scale-95 transition-all text-xs font-sans font-semibold shadow-xs">
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Valima+Reception:+Ubaid-ur-Rehman+%26+Daughter+of+Nawaz+Qureshi&dates=20270114T150000Z/20270114T180000Z&details=Valima+Reception+of+Ubaid-ur-Rehman+at+Grand+Sapphire+Banquet,+Karachi.+Gathering:+08:00+PM,+Dinner:+09:00+PM.&location=Grand+Sapphire+Banquet,+Coast+Guard+Chowrangi,+Near+Byco+Petrol+Pump,+Korangi+2.5,+Karachi" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-gold/60 text-regal-rosewood hover:border-gold hover:bg-ivory-warm/40 hover:scale-105 active:scale-95 transition-all text-xs font-sans font-semibold shadow-sm">
               <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-gold-dark"></i>
               <span>Add to Google Calendar</span>
             </a>
-            <button onclick="downloadICS()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-gold/60 text-regal-rosewood hover:border-gold hover:bg-ivory-warm/40 hover:scale-105 active:scale-95 transition-all text-xs font-sans font-semibold shadow-xs cursor-pointer">
+            <button onclick="downloadICS()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-gold/60 text-regal-rosewood hover:border-gold hover:bg-ivory-warm/40 hover:scale-105 active:scale-95 transition-all text-xs font-sans font-semibold shadow-sm cursor-pointer">
               <i data-lucide="download" class="w-3.5 h-3.5 text-gold-dark"></i>
               <span>Download Apple / iCal (.ics)</span>
             </button>
@@ -630,8 +659,8 @@
       </div>
 
       <!-- Ceremony Schedule / Program Timeline (Vertical Gold Roadmap with Alternating Slide Animations) -->
-      <div class="py-7 px-6 sm:px-12 scroll-reveal">
-        <h3 class="font-cinzel text-sm sm:text-base font-black tracking-[0.28em] uppercase text-regal-rosewood mb-1">
+      <div class="py-7 px-4 sm:px-12 scroll-reveal">
+        <h3 class="font-cinzel text-sm sm:text-base font-black tracking-[0.24em] sm:tracking-[0.28em] uppercase text-regal-rosewood mb-1">
           Ceremony Schedule
         </h3>
         <p class="font-serif italic text-xs text-warmgray mb-6">Timeline of the auspicious Valima evening</p>
@@ -639,44 +668,44 @@
         <div class="space-y-4 max-w-md mx-auto text-left relative">
           
           <!-- Event 1: Gathering with Scroll Reveal Left -->
-          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/85 border border-gold/40 shadow-xs hover:border-gold hover:shadow-md hover:translate-x-1.5 transition-all duration-300 scroll-reveal-left delay-1 cursor-default group">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-gold-dark to-gold-metallic text-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
-              <i data-lucide="users" class="w-6 h-6"></i>
+          <div class="flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/85 border border-gold/40 shadow-sm hover:border-gold hover:shadow-md hover:translate-x-1.5 transition-all duration-300 scroll-reveal-left delay-1 cursor-default group">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-gold-dark to-gold-metallic text-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
+              <i data-lucide="users" class="w-5 h-5 sm:w-6 sm:h-6"></i>
             </div>
-            <div class="flex-1">
-              <div class="flex items-center justify-between">
-                <h4 class="font-cinzel font-bold text-sm text-regal-rosewood group-hover:text-gold-dark transition-colors">Gathering &amp; Welcome</h4>
-                <span class="font-cinzel text-xs font-bold text-regal-emerald bg-ivory-sand px-2.5 py-0.5 rounded-full border border-gold/40">08:00 PM</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h4 class="font-cinzel font-bold text-xs sm:text-sm text-regal-rosewood group-hover:text-gold-dark transition-colors">Gathering &amp; Welcome</h4>
+                <span class="font-cinzel text-[11px] sm:text-xs font-bold text-regal-emerald bg-ivory-sand px-2.5 py-0.5 rounded-full border border-gold/40 shrink-0 whitespace-nowrap">08:00 PM</span>
               </div>
-              <p class="font-sans text-xs text-warmgray mt-0.5 font-medium">Warm reception of valued guests &amp; family</p>
+              <p class="font-sans text-[11px] sm:text-xs text-warmgray mt-0.5 font-medium">Warm reception of valued guests &amp; family</p>
             </div>
           </div>
 
           <!-- Event 2: Dinner with Scroll Reveal Right -->
-          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/85 border border-gold/40 shadow-xs hover:border-gold hover:shadow-md hover:translate-x-1.5 transition-all duration-300 scroll-reveal-right delay-2 cursor-default group">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#9e6f3b] to-[#d4af37] text-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
-              <i data-lucide="utensils" class="w-6 h-6"></i>
+          <div class="flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/85 border border-gold/40 shadow-sm hover:border-gold hover:shadow-md hover:translate-x-1.5 transition-all duration-300 scroll-reveal-right delay-2 cursor-default group">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-[#9e6f3b] to-[#d4af37] text-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
+              <i data-lucide="utensils" class="w-5 h-5 sm:w-6 sm:h-6"></i>
             </div>
-            <div class="flex-1">
-              <div class="flex items-center justify-between">
-                <h4 class="font-cinzel font-bold text-sm text-regal-rosewood group-hover:text-gold-dark transition-colors">Royal Dinner</h4>
-                <span class="font-cinzel text-xs font-bold text-gold-dark bg-ivory-sand px-2.5 py-0.5 rounded-full border border-gold/40">09:00 PM</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h4 class="font-cinzel font-bold text-xs sm:text-sm text-regal-rosewood group-hover:text-gold-dark transition-colors">Royal Dinner</h4>
+                <span class="font-cinzel text-[11px] sm:text-xs font-bold text-gold-dark bg-ivory-sand px-2.5 py-0.5 rounded-full border border-gold/40 shrink-0 whitespace-nowrap">09:00 PM</span>
               </div>
-              <p class="font-sans text-xs text-warmgray mt-0.5 font-medium">Grand celebratory banquet &amp; traditional feast</p>
+              <p class="font-sans text-[11px] sm:text-xs text-warmgray mt-0.5 font-medium">Grand celebratory banquet &amp; traditional feast</p>
             </div>
           </div>
 
           <!-- Event 3: Greetings & Blessings with Scroll Reveal Left -->
-          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/85 border border-gold/40 shadow-xs hover:border-gold hover:shadow-md hover:translate-x-1.5 transition-all duration-300 scroll-reveal-left delay-3 cursor-default group">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#2d4d38] to-[#1a3826] text-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
-              <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+          <div class="flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/85 border border-gold/40 shadow-sm hover:border-gold hover:shadow-md hover:translate-x-1.5 transition-all duration-300 scroll-reveal-left delay-3 cursor-default group">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-[#2d4d38] to-[#1a3826] text-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
+              <i data-lucide="heart-handshake" class="w-5 h-5 sm:w-6 sm:h-6"></i>
             </div>
-            <div class="flex-1">
-              <div class="flex items-center justify-between">
-                <h4 class="font-cinzel font-bold text-sm text-regal-rosewood group-hover:text-gold-dark transition-colors">Duas &amp; Photo-ops</h4>
-                <span class="font-cinzel text-xs font-bold text-regal-emerald bg-ivory-sand px-2.5 py-0.5 rounded-full border border-gold/40">10:30 PM</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h4 class="font-cinzel font-bold text-xs sm:text-sm text-regal-rosewood group-hover:text-gold-dark transition-colors">Duas &amp; Photo-ops</h4>
+                <span class="font-cinzel text-[11px] sm:text-xs font-bold text-regal-emerald bg-ivory-sand px-2.5 py-0.5 rounded-full border border-gold/40 shrink-0 whitespace-nowrap">10:30 PM</span>
               </div>
-              <p class="font-sans text-xs text-warmgray mt-0.5 font-medium">Heartfelt prayers and precious moments with newly weds</p>
+              <p class="font-sans text-[11px] sm:text-xs text-warmgray mt-0.5 font-medium">Heartfelt prayers and precious moments with newly weds</p>
             </div>
           </div>
 
@@ -684,7 +713,7 @@
       </div>
 
       <!-- Venue & Google Maps Navigation Section -->
-      <div class="py-8 px-6 sm:px-12 bg-ivory-sand/40 border-y border-gold/30 scroll-reveal">
+      <div class="py-8 px-4 sm:px-12 bg-ivory-sand/40 border-y border-gold/30 scroll-reveal">
         <div class="w-12 h-12 rounded-full bg-gold/15 text-gold-dark mx-auto flex items-center justify-center mb-3 border border-gold/30 hover-lift">
           <i data-lucide="map-pin" class="w-6 h-6 animate-pulse"></i>
         </div>
@@ -712,9 +741,9 @@
       </div>
 
       <!-- Direct Family Contacts (R.S.V.P - Hover Lift Cards & Bouncing Action Buttons) -->
-      <div class="py-8 px-6 sm:px-12 bg-gradient-to-b from-transparent via-white/80 to-transparent scroll-reveal">
+      <div class="py-8 px-4 sm:px-12 bg-gradient-to-b from-transparent via-white/80 to-transparent scroll-reveal">
         <div class="max-w-md mx-auto">
-          <span class="font-cinzel text-[11px] font-black tracking-[0.3em] uppercase text-gold-dark block mb-1">
+          <span class="font-cinzel text-[11px] font-black tracking-[0.25em] sm:tracking-[0.3em] uppercase text-gold-dark block mb-1">
             R.S.V.P &amp; Family Contacts
           </span>
           <h3 class="font-serif italic text-2xl text-regal-rosewood mb-2">
@@ -728,8 +757,8 @@
           <div class="space-y-3 text-left">
             
             <!-- Contact 1: Mr. & Mrs. Zaryab Sheikh -->
-            <div class="p-4 rounded-2xl bg-white border border-gold/40 shadow-xs flex items-center justify-between hover-lift transition-all scroll-reveal-left delay-1">
-              <div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-gold/40 shadow-sm flex items-center justify-between gap-3 hover-lift transition-all scroll-reveal-left delay-1">
+              <div class="min-w-0">
                 <span class="font-cinzel font-bold text-xs sm:text-sm text-regal-rosewood block">
                   Mr. &amp; Mrs. Zaryab Sheikh
                 </span>
@@ -737,19 +766,19 @@
                   0312-2629273
                 </span>
               </div>
-              <div class="flex items-center gap-2">
-                <a href="tel:03122629273" class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center hover:bg-emerald-100 hover:scale-115 active:scale-90 transition-all shadow-xs border border-emerald-200" title="Call Mr. & Mrs. Zaryab Sheikh">
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="tel:03122629273" class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center hover:bg-emerald-100 hover:scale-110 active:scale-90 transition-all shadow-sm border border-emerald-200" title="Call Mr. & Mrs. Zaryab Sheikh">
                   <i data-lucide="phone" class="w-4 h-4"></i>
                 </a>
-                <a href="https://wa.me/923122629273?text=Assalam-o-Alaikum!%20Heartiest%20congratulations%20on%20the%20Valima%20Reception%20of%20Ubaid-ur-Rehman!%20" target="_blank" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 hover:scale-115 active:scale-90 transition-all shadow-xs" title="WhatsApp Mr. & Mrs. Zaryab Sheikh">
+                <a href="https://wa.me/923122629273?text=Assalam-o-Alaikum!%20Heartiest%20congratulations%20on%20the%20Valima%20Reception%20of%20Ubaid-ur-Rehman!%20" target="_blank" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 hover:scale-110 active:scale-90 transition-all shadow-sm" title="WhatsApp Mr. & Mrs. Zaryab Sheikh">
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
                 </a>
               </div>
             </div>
 
             <!-- Contact 2: Mr. & Mrs. Noman Hamid -->
-            <div class="p-4 rounded-2xl bg-white border border-gold/40 shadow-xs flex items-center justify-between hover-lift transition-all scroll-reveal-right delay-2">
-              <div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-gold/40 shadow-sm flex items-center justify-between gap-3 hover-lift transition-all scroll-reveal-right delay-2">
+              <div class="min-w-0">
                 <span class="font-cinzel font-bold text-xs sm:text-sm text-regal-rosewood block">
                   Mr. &amp; Mrs. Noman Hamid
                 </span>
@@ -757,19 +786,19 @@
                   0331-2089845
                 </span>
               </div>
-              <div class="flex items-center gap-2">
-                <a href="tel:03312089845" class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center hover:bg-emerald-100 hover:scale-115 active:scale-90 transition-all shadow-xs border border-emerald-200" title="Call Mr. & Mrs. Noman Hamid">
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="tel:03312089845" class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center hover:bg-emerald-100 hover:scale-110 active:scale-90 transition-all shadow-sm border border-emerald-200" title="Call Mr. & Mrs. Noman Hamid">
                   <i data-lucide="phone" class="w-4 h-4"></i>
                 </a>
-                <a href="https://wa.me/923312089845?text=Assalam-o-Alaikum!%20Heartiest%20congratulations%20on%20the%20Valima%20Reception%20of%20Ubaid-ur-Rehman!%20" target="_blank" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 hover:scale-115 active:scale-90 transition-all shadow-xs" title="WhatsApp Mr. & Mrs. Noman Hamid">
+                <a href="https://wa.me/923312089845?text=Assalam-o-Alaikum!%20Heartiest%20congratulations%20on%20the%20Valima%20Reception%20of%20Ubaid-ur-Rehman!%20" target="_blank" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 hover:scale-110 active:scale-90 transition-all shadow-sm" title="WhatsApp Mr. & Mrs. Noman Hamid">
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
                 </a>
               </div>
             </div>
 
             <!-- Contact 3: Mr. & Mrs. Abdul Rehman -->
-            <div class="p-4 rounded-2xl bg-white border border-gold/40 shadow-xs flex items-center justify-between hover-lift transition-all scroll-reveal-left delay-3">
-              <div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-gold/40 shadow-sm flex items-center justify-between gap-3 hover-lift transition-all scroll-reveal-left delay-3">
+              <div class="min-w-0">
                 <span class="font-cinzel font-bold text-xs sm:text-sm text-regal-rosewood block">
                   Mr. &amp; Mrs. Abdul Rehman
                 </span>
@@ -777,11 +806,11 @@
                   0313-0206595
                 </span>
               </div>
-              <div class="flex items-center gap-2">
-                <a href="tel:03130206595" class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center hover:bg-emerald-100 hover:scale-115 active:scale-90 transition-all shadow-xs border border-emerald-200" title="Call Mr. & Mrs. Abdul Rehman">
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="tel:03130206595" class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center hover:bg-emerald-100 hover:scale-110 active:scale-90 transition-all shadow-sm border border-emerald-200" title="Call Mr. & Mrs. Abdul Rehman">
                   <i data-lucide="phone" class="w-4 h-4"></i>
                 </a>
-                <a href="https://wa.me/923130206595?text=Assalam-o-Alaikum!%20Heartiest%20congratulations%20on%20the%20Valima%20Reception%20of%20Ubaid-ur-Rehman!%20" target="_blank" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 hover:scale-115 active:scale-90 transition-all shadow-xs" title="WhatsApp Mr. & Mrs. Abdul Rehman">
+                <a href="https://wa.me/923130206595?text=Assalam-o-Alaikum!%20Heartiest%20congratulations%20on%20the%20Valima%20Reception%20of%20Ubaid-ur-Rehman!%20" target="_blank" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 hover:scale-110 active:scale-90 transition-all shadow-sm" title="WhatsApp Mr. & Mrs. Abdul Rehman">
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
                 </a>
               </div>
@@ -792,7 +821,7 @@
       </div>
 
       <!-- Traditional Islamic Wedding Du'a with Scroll Reveal Scale -->
-      <div class="py-6 px-6 sm:px-12 bg-ivory-warm/20 border-t border-gold/30 scroll-reveal-scale">
+      <div class="py-6 px-4 sm:px-12 bg-ivory-warm/20 border-t border-gold/30 scroll-reveal-scale">
         <div class="max-w-md mx-auto">
           <p class="font-arabic text-xl sm:text-2xl text-regal-emerald font-bold mb-3 leading-[2.2]">
             بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
@@ -873,16 +902,53 @@
     const folioCardWrapper = document.getElementById('folioCardWrapper');
     const folioCardGleam = document.getElementById('folioCardGleam');
 
-    // Ultra-Soft & Gentle ambient background volume (bohat halki aur slow background melody)
-    if (bgMusic) {
-      bgMusic.volume = 0.06;
-      bgMusic.playbackRate = 0.90;
-    }
-
+    // Ultra-Soft & Gentle ambient background volume (works reliably on iOS Safari, Android & Desktop)
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let audioCtx = null;
+    let audioGainNode = null;
+    let isFolioOpened = false;
     let isPlaying = false;
 
-    // Interactive 3D Parallax Tilt with Specular Glare on Hover / Mousemove
-    if (folioCardWrapper) {
+    function configureSoftAudio() {
+      if (!bgMusic) return;
+      bgMusic.preservesPitch = true;
+      bgMusic.playbackRate = 0.88;
+
+      if (isIOS && window.location.protocol !== 'file:' && (window.AudioContext || window.webkitAudioContext)) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            const source = audioCtx.createMediaElementSource(bgMusic);
+            audioGainNode = audioCtx.createGain();
+            audioGainNode.gain.value = 0.08;
+            source.connect(audioGainNode);
+            audioGainNode.connect(audioCtx.destination);
+            bgMusic.volume = 1.0;
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return;
+        } catch (err) {
+          console.log('iOS WebAudio fallback:', err);
+        }
+      }
+
+      bgMusic.volume = 0.07;
+    }
+
+    if (bgMusic) {
+      bgMusic.volume = isIOS ? 1.0 : 0.07;
+      bgMusic.addEventListener('loadedmetadata', () => {
+        bgMusic.preservesPitch = true;
+        bgMusic.playbackRate = 0.88;
+      });
+    }
+
+    // Interactive 3D Parallax Tilt with Specular Glare on Desktop Hover Only (keeps mobile touch crisp)
+    const supportsHoverTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (folioCardWrapper && supportsHoverTilt) {
       folioCardWrapper.addEventListener('mousemove', (e) => {
         const rect = folioCardWrapper.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -890,9 +956,9 @@
         const centerX = rect.width / 2;
         const centerY = rect.height / 2;
         
-        // Gentle 3D perspective rotation (max +/- 7 deg)
-        const rotateX = ((y - centerY) / centerY) * -7;
-        const rotateY = ((x - centerX) / centerX) * 7;
+        // Gentle 3D perspective rotation (max +/- 6 deg)
+        const rotateX = ((y - centerY) / centerY) * -6;
+        const rotateY = ((x - centerX) / centerX) * 6;
 
         folioCardWrapper.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
 
@@ -900,7 +966,7 @@
         if (folioCardGleam) {
           const gleamX = (x / rect.width) * 100;
           const gleamY = (y / rect.height) * 100;
-          folioCardGleam.style.background = `radial-gradient(circle at ${gleamX}% ${gleamY}%, rgba(255, 255, 255, 0.45) 0%, rgba(212, 175, 55, 0.2) 40%, transparent 70%)`;
+          folioCardGleam.style.background = `radial-gradient(circle at ${gleamX}% ${gleamY}%, rgba(255, 255, 255, 0.42) 0%, rgba(212, 175, 55, 0.18) 40%, transparent 70%)`;
           folioCardGleam.style.opacity = '1';
         }
       });
@@ -916,7 +982,9 @@
     // Music Toggle Function
     function toggleMusic() {
       if (bgMusic.paused) {
+        configureSoftAudio();
         bgMusic.play().then(() => {
+          bgMusic.playbackRate = 0.88;
           isPlaying = true;
           soundBars.classList.remove('paused');
           musicStatusText.textContent = 'Playing';
@@ -938,12 +1006,17 @@
 
     // Open Folio Action (Music + 3D Transition + Confetti Burst + Trigger Scroll Observer)
     function openFolio() {
-      // 1. Play Background Music at very soft & slow ambient tempo
-      if (bgMusic) {
-        bgMusic.volume = 0.06;
-        bgMusic.playbackRate = 0.90;
-      }
+      if (isFolioOpened) return;
+      isFolioOpened = true;
+
+      // 1. Unlock page scroll and snap cleanly to top
+      document.body.classList.remove('folio-locked');
+      window.scrollTo(0, 0);
+
+      // 2. Play Background Music at very soft & slow ambient tempo
+      configureSoftAudio();
       bgMusic.play().then(() => {
+        bgMusic.playbackRate = 0.88;
         isPlaying = true;
         soundBars.classList.remove('paused');
         musicStatusText.textContent = 'Playing';
@@ -951,24 +1024,24 @@
         lucide.createIcons();
       }).catch(err => console.log('Audio autoplay info:', err));
 
-      // 2. Celebratory Golden Confetti Burst (Multi-Angle)
+      // 3. Celebratory Golden Confetti Burst (Multi-Angle)
       if (typeof confetti === 'function') {
         confetti({
-          particleCount: 110,
-          spread: 85,
+          particleCount: 95,
+          spread: 80,
           origin: { y: 0.6 },
           colors: ['#c5a059', '#d4af37', '#ffd700', '#faf5ed', '#8a6320']
         });
         setTimeout(() => {
           confetti({
-            particleCount: 70,
+            particleCount: 60,
             angle: 60,
             spread: 60,
             origin: { x: 0 },
             colors: ['#c5a059', '#d4af37', '#f4e2be', '#ffffff']
           });
           confetti({
-            particleCount: 70,
+            particleCount: 60,
             angle: 120,
             spread: 60,
             origin: { x: 1 },
@@ -977,16 +1050,21 @@
         }, 350);
       }
 
-      // 3. Smooth Folio 3D Upward Fold Transition
+      // 4. Smooth Folio Upward Fold Transition
       openingFolio.classList.add('folio-open');
+      initScrollAnimations();
       setTimeout(() => {
-        openingFolio.style.display = 'none';
-        initScrollAnimations();
-      }, 1250);
+        if (isFolioOpened) {
+          openingFolio.style.display = 'none';
+          initScrollAnimations();
+        }
+      }, 1100);
     }
 
     // Back to Cover Folio Action
     function closeInvitation() {
+      isFolioOpened = false;
+      document.body.classList.add('folio-locked');
       openingFolio.style.display = 'flex';
       void openingFolio.offsetWidth; // Force DOM reflow for smooth transition
       openingFolio.classList.remove('folio-open');
@@ -998,35 +1076,41 @@
       const container = document.getElementById(containerId);
       if (!container) return;
       const el = document.createElement('div');
-      
+      const duration = isDust ? (Math.random() * 6 + 6) : (Math.random() * 7 + 7);
+      const delay = Math.random() * 1.5;
+
       if (isDust) {
         el.className = 'floating-gold-dust';
-        const size = Math.random() * 4 + 2;
+        const size = Math.random() * 3.5 + 2;
         el.style.width = size + 'px';
         el.style.height = size + 'px';
-        el.style.left = (Math.random() * 100) + 'vw';
-        el.style.animationDuration = (Math.random() * 6 + 5) + 's';
-        el.style.animationDelay = (Math.random() * 2) + 's';
       } else {
         el.className = 'floating-petal';
-        const size = Math.random() * 12 + 8;
+        const size = Math.random() * 10 + 7;
         el.style.width = size + 'px';
         el.style.height = size + 'px';
-        el.style.left = (Math.random() * 100) + 'vw';
-        el.style.animationDuration = (Math.random() * 7 + 6) + 's';
-        el.style.animationDelay = (Math.random() * 2) + 's';
       }
-      
+
+      el.style.left = (Math.random() * 94 + 3) + 'vw';
+      el.style.animationDuration = duration + 's';
+      el.style.animationDelay = delay + 's';
+
       container.appendChild(el);
       setTimeout(() => {
         el.remove();
-      }, 13000);
+      }, (duration + delay + 0.5) * 1000);
     }
 
-    // Continuous ambient particle loops
-    setInterval(() => createParticle('introParticles', false), 800);
-    setInterval(() => createParticle('introParticles', true), 1200);
-    setInterval(() => createParticle('mainPetals', false), 1800);
+    // Continuous ambient particle loops (only spawn on active screen to keep mobile fast)
+    setInterval(() => {
+      if (!isFolioOpened) createParticle('introParticles', false);
+    }, 1000);
+    setInterval(() => {
+      if (!isFolioOpened) createParticle('introParticles', true);
+    }, 1400);
+    setInterval(() => {
+      if (isFolioOpened) createParticle('mainPetals', false);
+    }, 1800);
 
     // Live Countdown Timer (Target: Thursday 14th January 2027, 20:00 PKT)
     const weddingDate = new Date('2027-01-14T20:00:00+05:00').getTime();
@@ -1116,32 +1200,42 @@
     // ========================================================
     // RICH SCROLL ANIMATIONS SYSTEM (INTERSECTION OBSERVER)
     // ========================================================
-    function initScrollAnimations() {
-      const animatedEls = document.querySelectorAll('.scroll-reveal, .scroll-reveal-scale, .scroll-reveal-left, .scroll-reveal-right');
-      
-      const scrollObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-          }
-        });
-      }, {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px'
-      });
-
+    let scrollObserver = null;
+    function revealVisibleElements() {
+      const animatedEls = document.querySelectorAll('.scroll-reveal:not(.is-visible), .scroll-reveal-scale:not(.is-visible), .scroll-reveal-left:not(.is-visible), .scroll-reveal-right:not(.is-visible)');
+      const vh = window.innerHeight || document.documentElement.clientHeight;
       animatedEls.forEach(el => {
-        scrollObserver.observe(el);
-        // If element is already in current viewport, reveal it immediately
         const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight - 50) {
+        if (rect.top < vh - 15) {
           el.classList.add('is-visible');
         }
       });
     }
 
-    // Initial check on load
+    function initScrollAnimations() {
+      const animatedEls = document.querySelectorAll('.scroll-reveal, .scroll-reveal-scale, .scroll-reveal-left, .scroll-reveal-right');
+      
+      if (!scrollObserver && 'IntersectionObserver' in window) {
+        scrollObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+            }
+          });
+        }, {
+          threshold: 0.04,
+          rootMargin: '0px 0px -10px 0px'
+        });
+
+        animatedEls.forEach(el => scrollObserver.observe(el));
+      }
+
+      revealVisibleElements();
+    }
+
+    // Initial check on load + passive scroll safety fallback
     document.addEventListener('DOMContentLoaded', initScrollAnimations);
+    window.addEventListener('scroll', revealVisibleElements, { passive: true });
   </script>
 </body>
 </html>
